@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NexusDrive — Controle Uber</title>
+<link rel="manifest" href="#" id="manifest-link">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --surface3: #222222;
+    --border: #2a2a2a;
+    --accent: #00ff88;
+    --accent2: #ff6b35;
+    --accent3: #3b9eff;
+    --text: #f0f0f0;
+    --text2: #888888;
+    --text3: #555555;
+    --danger: #ff4444;
+    --warning: #ffcc00;
+    --success: #00ff88;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: 80px;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .topbar-logo {
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+  }
+  .topbar-logo span { color: var(--accent); }
+  .topbar-date {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text2);
+  }
+  .topbar-month-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 0;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 0.55rem;
+    font-family: var(--mono);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    border: none;
+    background: none;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-item svg { width: 22px; height: 22px; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; padding: 20px; animation: fadeIn 0.25s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── SECTION HEADER ── */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+  .card-accent { border-left: 3px solid var(--accent); }
+  .card-warning { border-left: 3px solid var(--warning); }
+  .card-danger { border-left: 3px solid var(--danger); }
+  .card-info { border-left: 3px solid var(--accent3); }
+
+  /* ── DASHBOARD ── */
+  .dash-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .dash-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,255,136,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label { font-family: var(--mono); font-size: 0.6rem; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+  .hero-value { font-family: var(--mono); font-size: 2rem; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; }
+  .hero-sub { font-family: var(--mono); font-size: 0.7rem; color: var(--text2); margin-top: 4px; }
+
+  .progress-bar-wrap { margin: 16px 0 8px; }
+  .progress-label { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .progress-label span { font-family: var(--mono); font-size: 0.6rem; color: var(--text2); }
+  .progress-track {
+    height: 6px;
+    background: var(--surface3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #00ccaa);
+    border-radius: 99px;
+    transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .progress-fill.warning { background: linear-gradient(90deg, var(--warning), #ff9900); }
+  .progress-fill.danger { background: linear-gradient(90deg, var(--danger), #ff8800); }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+  .stat-label { font-family: var(--mono); font-size: 0.55rem; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  .stat-value { font-family: var(--mono); font-size: 1.1rem; font-weight: 700; }
+  .stat-value.green { color: var(--accent); }
+  .stat-value.red { color: var(--danger); }
+  .stat-value.yellow { color: var(--warning); }
+  .stat-value.blue { color: var(--accent3); }
+
+  .meta-dia-card {
+    background: linear-gradient(135deg, #0d1f14, #111a15);
+    border: 1px solid rgba(0,255,136,0.2);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .meta-dia-card .left .label { font-family: var(--mono); font-size: 0.6rem; color: rgba(0,255,136,0.6); text-transform: uppercase; letter-spacing: 0.1em; }
+  .meta-dia-card .left .val { font-family: var(--mono); font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+  .meta-dia-card .right { text-align: right; }
+  .meta-dia-card .right .label { font-family: var(--mono); font-size: 0.55rem; color: var(--text3); }
+  .meta-dia-card .right .val { font-family: var(--mono); font-size: 0.8rem; color: var(--text2); }
+
+  .aluguel-week {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .week-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .week-title { font-family: var(--mono); font-size: 0.7rem; color: var(--text2); }
+  .week-badge {
+    font-family: var(--mono);
+    font-size: 0.55rem;
+    padding: 3px 8px;
+    border-radius: 99px;
+    letter-spacing: 0.05em;
+  }
+  .week-badge.ok { background: rgba(0,255,136,0.1); color: var(--accent); border: 1px solid rgba(0,255,136,0.2); }
+  .week-badge.nok { background: rgba(255,68,68,0.1); color: var(--danger); border: 1px solid rgba(255,68,68,0.2); }
+  .week-badge.partial { background: rgba(255,204,0,0.1); color: var(--warning); border: 1px solid rgba(255,204,0,0.2); }
+
+  /* ── FORMS ── */
+  .form-section { margin-bottom: 20px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .form-group label {
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .form-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    padding: 12px 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--text3); }
+  select.form-input { cursor: pointer; }
+
+  .seg-control {
+    display: flex;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg-btn {
+    flex: 1;
+    padding: 9px 6px;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .seg-btn.active {
+    background: var(--surface3);
+    color: var(--accent);
+    border: 1px solid rgba(0,255,136,0.2);
+  }
+
+  .abast-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .abast-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .abast-header span { font-family: var(--mono); font-size: 0.6rem; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; }
+  .toggle-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text2);
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .toggle-btn.active { border-color: var(--accent3); color: var(--accent3); }
+
+  .custo-calculado {
+    background: var(--surface3);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text2);
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+  .custo-calculado span:last-child { color: var(--accent2); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+  .btn-danger {
+    background: rgba(255,68,68,0.1);
+    border: 1px solid rgba(255,68,68,0.3);
+    color: var(--danger);
+  }
+
+  /* ── GASTOS LIST ── */
+  .gasto-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .gasto-item .left { flex: 1; }
+  .gasto-item .cat-tag {
+    font-family: var(--mono);
+    font-size: 0.5rem;
+    padding: 2px 8px;
+    border-radius: 99px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    display: inline-block;
+  }
+  .cat-manut { background: rgba(59,158,255,0.1); color: var(--accent3); }
+  .cat-lavagem { background: rgba(0,255,136,0.1); color: var(--accent); }
+  .cat-aliment { background: rgba(255,107,53,0.1); color: var(--accent2); }
+  .cat-multa { background: rgba(255,68,68,0.1); color: var(--danger); }
+  .cat-outro { background: rgba(136,136,136,0.1); color: var(--text2); }
+
+  .gasto-item .desc { font-size: 0.85rem; color: var(--text); }
+  .gasto-item .date { font-family: var(--mono); font-size: 0.55rem; color: var(--text3); margin-top: 3px; }
+  .gasto-item .valor { font-family: var(--mono); font-size: 1rem; font-weight: 700; color: var(--danger); white-space: nowrap; }
+  .del-btn { background: none; border: none; color: var(--text3); cursor: pointer; padding: 4px; font-size: 1rem; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    padding: 10px 20px;
+    border-radius: 99px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: rgba(0,255,136,0.3); color: var(--accent); }
+  .toast.error { border-color: rgba(255,68,68,0.3); color: var(--danger); }
+
+  /* ── CONFIG ── */
+  .config-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .config-item .clabel { font-size: 0.8rem; color: var(--text2); }
+  .config-input-inline {
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    width: 120px;
+    text-align: right;
+    outline: none;
+  }
+  .config-input-inline:focus { border-color: var(--accent); }
+
+  /* ── RELATÓRIO ── */
+  .rel-tab-bar { display: flex; gap: 6px; margin-bottom: 16px; }
+  .rel-tab {
+    flex: 1;
+    padding: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+    text-align: center;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .rel-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(0,255,136,0.05); }
+
+  .rel-stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .rel-stat-row:last-child { border-bottom: none; }
+  .rel-stat-row .rk { font-size: 0.8rem; color: var(--text2); }
+  .rel-stat-row .rv { font-family: var(--mono); font-size: 0.85rem; color: var(--text); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .empty-state p { font-family: var(--mono); font-size: 0.7rem; color: var(--text3); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 20px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 99px; margin: 0 auto 20px; }
+  .modal-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 20px; }
+  .modal-close { background: none; border: none; color: var(--text2); cursor: pointer; float: right; font-size: 1.2rem; }
+
+  /* ── MÊS NAV ── */
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    margin-bottom: 14px;
+  }
+  .month-nav-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    width: 32px; height: 32px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .month-nav-btn:active { background: var(--surface3); }
+  .month-nav-btn.disabled { opacity: 0.3; cursor: default; }
+  .month-nav-label {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .month-nav-label.current { color: var(--accent); }
+
+  /* ── ONLINE BADGE ── */
+  .online-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 0.5rem;
+    padding: 2px 7px;
+    border-radius: 99px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .online-badge.online { background: rgba(0,255,136,0.08); color: var(--accent); border: 1px solid rgba(0,255,136,0.2); }
+  .online-badge.offline { background: rgba(255,68,68,0.08); color: var(--danger); border: 1px solid rgba(255,68,68,0.2); }
+  .online-badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  /* ── GRÁFICO SVG ── */
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .chart-title {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .chart-svg { width: 100%; overflow: visible; }
+  .chart-bar { transition: opacity 0.2s; cursor: pointer; }
+  .chart-bar:hover { opacity: 0.8; }
+  .chart-line { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .chart-area { fill: url(#areaGrad); }
+  .chart-dot { fill: var(--accent); }
+  .chart-x-label { font-family: 'Space Mono', monospace; font-size: 8px; fill: #555; }
+  .chart-y-label { font-family: 'Space Mono', monospace; font-size: 7px; fill: #555; text-anchor: end; }
+  .chart-tooltip-bg { fill: #1a1a1a; stroke: #2a2a2a; rx: 4; }
+  .chart-empty { text-align: center; padding: 24px; font-family: var(--mono); font-size: 0.65rem; color: var(--text3); }
+
+  /* ── SYNC QUEUE BADGE ── */
+  .sync-pending {
+    display: none;
+    font-family: var(--mono);
+    font-size: 0.55rem;
+    color: var(--warning);
+    padding: 4px 0;
+    text-align: center;
+  }
+  .sync-pending.show { display: block; }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-top: 10px;
+  }
+  .cal-header-day {
+    font-family: var(--mono);
+    font-size: 0.5rem;
+    color: var(--text3);
+    text-align: center;
+    padding: 4px 0;
+    letter-spacing: 0.05em;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    background: var(--surface2);
+    color: var(--text3);
+    user-select: none;
+  }
+  .cal-day.planejado {
+    background: rgba(0,255,136,0.08);
+    border-color: rgba(0,255,136,0.2);
+    color: var(--accent);
+  }
+  .cal-day.trabalhado {
+    background: rgba(0,255,136,0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+    position: relative;
+  }
+  .cal-day.trabalhado::after {
+    content: '•';
+    position: absolute;
+    bottom: 1px;
+    font-size: 0.5rem;
+  }
+  .cal-day.hoje {
+    border-color: var(--accent3);
+    color: var(--accent3);
+  }
+  .cal-day.empty { background: transparent; border: none; cursor: default; }
+  .cal-day.passado { opacity: 0.4; }
+
+  /* ── SHEETS ── */
+  .sheets-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    margin-bottom: 10px;
+  }
+  .sheets-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--text3);
+    flex-shrink: 0;
+  }
+  .sheets-dot.connected { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .sheets-dot.error { background: var(--danger); }
+  .sheets-status .info { flex: 1; }
+  .sheets-status .info .title { font-family: var(--mono); font-size: 0.65rem; color: var(--text); }
+  .sheets-status .info .sub { font-family: var(--mono); font-size: 0.55rem; color: var(--text3); margin-top: 2px; }
+
+  .sheets-log {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    color: var(--text3);
+    line-height: 1.8;
+    max-height: 120px;
+    overflow-y: auto;
+    margin-top: 8px;
+  }
+  .sheets-log .log-ok { color: var(--accent); }
+  .sheets-log .log-err { color: var(--danger); }
+  .sheets-log .log-info { color: var(--accent3); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">Nexus<span>Drive</span></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+    <div class="topbar-date" id="topbar-date"></div>
+    <span class="online-badge online" id="online-badge">online</span>
+  </div>
+  <button class="topbar-month-btn" id="month-btn" onclick="goScreen('rel', document.querySelector(\'.nav-item:nth-child(4)\'))">ABR 2026</button>
+</div>
+<div class="sync-pending" id="sync-pending">⏳ 1 sincronização pendente</div>
+
+<!-- SCREENS -->
+
+<!-- DASHBOARD -->
+<div class="screen active" id="screen-dash">
+
+  <div class="month-nav" id="dash-month-nav">
+    <button class="month-nav-btn" onclick="navMes(-1, 'dash')" id="dash-prev">‹</button>
+    <span class="month-nav-label" id="dash-month-label">—</span>
+    <button class="month-nav-btn" onclick="navMes(1, 'dash')" id="dash-next">›</button>
+  </div>
+
+  <div class="meta-dia-card">
+    <div class="left">
+      <div class="label">META DO DIA</div>
+      <div class="val" id="meta-dia-val">R$ 0</div>
+    </div>
+    <div class="right">
+      <div class="label">Dias restantes</div>
+      <div class="val" id="dias-restantes">—</div>
+      <div class="label" style="margin-top:8px">Meta mensal líq.</div>
+      <div class="val" id="meta-mensal-mini">—</div>
+    </div>
+  </div>
+
+  <div class="dash-hero">
+    <div class="hero-label">Ganho bruto do mês</div>
+    <div class="hero-value" id="ganho-bruto-mes">R$ 0,00</div>
+    <div class="hero-sub" id="sobra-real-sub">Sobra real: R$ 0,00</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span>Progresso da meta</span>
+        <span id="progresso-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-label">Gastos variáveis</div>
+      <div class="stat-value red" id="gastos-var">R$ 0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Custos fixos (mês)</div>
+      <div class="stat-value yellow" id="custos-fixos-dash">R$ 7.300</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Turnos no mês</div>
+      <div class="stat-value blue" id="turnos-mes">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Horas rodadas</div>
+      <div class="stat-value" id="horas-mes">0h</div>
+    </div>
+  </div>
+
+  <div class="section-label">ALUGUEL SEMANAL</div>
+
+  <div class="aluguel-week" id="aluguel-semana-card">
+    <div class="week-header">
+      <div class="week-title" id="semana-label">Semana 1</div>
+      <div class="week-badge partial" id="semana-badge">Pendente</div>
+    </div>
+    <div class="progress-bar-wrap" style="margin-top:0">
+      <div class="progress-label">
+        <span id="semana-cobert-val">R$ 0 de R$ 1.000</span>
+        <span id="semana-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill warning" id="semana-progress" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">COBERTURA DOS FIXOS</div>
+  <div class="card card-info">
+    <div class="custo-calculado" style="background:transparent; padding:0;">
+      <span>Aluguel carro (mês)</span>
+      <span style="color:var(--accent3)">R$ 4.000</span>
+    </div>
+    <div style="height:8px"></div>
+    <div class="custo-calculado" style="background:transparent; padding:0;">
+      <span>Contas pessoais</span>
+      <span style="color:var(--accent3)">R$ 3.300</span>
+    </div>
+    <div style="height:8px"></div>
+    <div class="custo-calculado" style="background:transparent; padding:0;">
+      <span style="font-weight:700; color:var(--text)">Total fixos</span>
+      <span style="color:var(--warning); font-size:1rem;">R$ 7.300</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span>Fixos cobertos</span>
+        <span id="fixos-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="fixos-progress" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TURNO -->
+<div class="screen" id="screen-turno">
+
+  <div class="section-label">NOVO TURNO</div>
+
+  <div class="card">
+    <div class="form-group">
+      <label>Data do turno</label>
+      <input type="date" class="form-input" id="turno-data">
+    </div>
+
+    <div class="form-group">
+      <label>Período</label>
+      <div class="seg-control">
+        <button class="seg-btn active" data-turno="manha" onclick="setTurno('manha')">🌅 Manhã</button>
+        <button class="seg-btn" data-turno="tarde" onclick="setTurno('tarde')">☀️ Tarde</button>
+        <button class="seg-btn" data-turno="noite" onclick="setTurno('noite')">🌙 Noite</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Horas rodadas</label>
+        <input type="number" class="form-input" id="turno-horas" placeholder="0.0" step="0.5" min="0">
+      </div>
+      <div class="form-group">
+        <label>KM rodados</label>
+        <input type="number" class="form-input" id="turno-km" placeholder="0" min="0">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>💜 Ganho Uber</label>
+        <input type="number" class="form-input" id="turno-uber" placeholder="R$ 0,00" step="0.01" min="0">
+      </div>
+      <div class="form-group">
+        <label>🟡 99 / Outros</label>
+        <input type="number" class="form-input" id="turno-outros" placeholder="R$ 0,00" step="0.01" min="0">
+      </div>
+    </div>
+  </div>
+
+  <div class="abast-block">
+    <div class="abast-header">
+      <span>⛽ Abastecimento</span>
+      <button class="toggle-btn" id="abast-toggle" onclick="toggleAbast()">+ Adicionar</button>
+    </div>
+    <div id="abast-fields" style="display:none">
+      <div class="form-row triple">
+        <div class="form-group">
+          <label>R$ Total</label>
+          <input type="number" class="form-input" id="abast-valor" placeholder="0,00" step="0.01" oninput="calcAbast()">
+        </div>
+        <div class="form-group">
+          <label>Litros</label>
+          <input type="number" class="form-input" id="abast-litros" placeholder="0.00" step="0.01" oninput="calcAbast()">
+        </div>
+        <div class="form-group">
+          <label>R$/L</label>
+          <input type="number" class="form-input" id="abast-preco" placeholder="0,00" step="0.01" oninput="calcAbastRev()">
+        </div>
+      </div>
+      <div class="custo-calculado" id="abast-result" style="display:none">
+        <span>Custo calculado</span>
+        <span id="abast-custo-val">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="form-group" style="margin-bottom:0">
+      <label>Observação (opcional)</label>
+      <textarea class="form-input" id="turno-obs" placeholder="Notas do turno..." rows="2" style="resize:none; font-family:var(--mono); font-size:0.8rem;"></textarea>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="salvarTurno()" style="margin-bottom:16px">✓ Salvar Turno</button>
+
+  <div class="section-label">ÚLTIMOS TURNOS</div>
+  <div id="turnos-lista"></div>
+</div>
+
+<!-- GASTOS AVULSOS -->
+<div class="screen" id="screen-gastos">
+
+  <div class="section-label">NOVO GASTO</div>
+  <div class="card">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" class="form-input" id="gasto-data">
+      </div>
+      <div class="form-group">
+        <label>Valor</label>
+        <input type="number" class="form-input" id="gasto-valor" placeholder="R$ 0,00" step="0.01" min="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Categoria</label>
+      <select class="form-input" id="gasto-cat">
+        <option value="manut">🔧 Manutenção</option>
+        <option value="lavagem">🧽 Lavagem</option>
+        <option value="aliment">🍔 Alimentação</option>
+        <option value="multa">🚨 Multa</option>
+        <option value="outro">📦 Outro</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label>Descrição</label>
+      <input type="text" class="form-input" id="gasto-desc" placeholder="Ex: Troca de óleo, lavagem completa...">
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="salvarGasto()" style="margin-bottom:16px">✓ Registrar Gasto</button>
+
+  <div class="section-label">GASTOS DO MÊS</div>
+  <div id="gastos-lista"></div>
+</div>
+
+<!-- RELATÓRIO -->
+<div class="screen" id="screen-rel">
+  <div class="month-nav" id="rel-month-nav">
+    <button class="month-nav-btn" onclick="navMes(-1, 'rel')" id="rel-prev">‹</button>
+    <span class="month-nav-label" id="rel-month-label">—</span>
+    <button class="month-nav-btn" onclick="navMes(1, 'rel')" id="rel-next">›</button>
+  </div>
+  <div class="rel-tab-bar">
+    <div class="rel-tab active" onclick="setRelTab('dia')">Dia</div>
+    <div class="rel-tab" onclick="setRelTab('semana')">Semana</div>
+    <div class="rel-tab" onclick="setRelTab('mes')">Mês</div>
+  </div>
+  <div id="rel-content"></div>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div class="screen" id="screen-config">
+  <div class="section-label">CUSTOS FIXOS</div>
+  <div class="card">
+    <div class="config-item">
+      <span class="clabel">Aluguel semanal</span>
+      <input type="number" class="config-input-inline" id="cfg-aluguel-sem" value="1000">
+    </div>
+    <div class="config-item">
+      <span class="clabel">Contas pessoais/mês</span>
+      <input type="number" class="config-input-inline" id="cfg-contas" value="3300">
+    </div>
+  </div>
+
+  <div class="section-label">META MENSAL</div>
+  <div class="card">
+    <div class="config-item">
+      <span class="clabel">Meta líquida mensal</span>
+      <input type="number" class="config-input-inline" id="cfg-meta" value="5000">
+    </div>
+    <div class="config-item">
+      <span class="clabel">Dias planejados no mês</span>
+      <input type="number" class="config-input-inline" id="cfg-dias" value="22">
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:4px">CALENDÁRIO DE TRABALHO</div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-family:var(--mono);font-size:0.65rem;color:var(--text2)" id="cal-mes-titulo"></span>
+      <span style="font-family:var(--mono);font-size:0.6rem;color:var(--text3)" id="cal-resumo"></span>
+    </div>
+    <div class="cal-grid" id="cal-headers">
+      <div class="cal-header-day">D</div><div class="cal-header-day">S</div>
+      <div class="cal-header-day">T</div><div class="cal-header-day">Q</div>
+      <div class="cal-header-day">Q</div><div class="cal-header-day">S</div>
+      <div class="cal-header-day">S</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+      <span style="font-family:var(--mono);font-size:0.55rem;color:var(--text3);display:flex;align-items:center;gap:4px">
+        <span style="width:10px;height:10px;border-radius:3px;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);display:inline-block"></span>Planejado
+      </span>
+      <span style="font-family:var(--mono);font-size:0.55rem;color:var(--text3);display:flex;align-items:center;gap:4px">
+        <span style="width:10px;height:10px;border-radius:3px;background:rgba(0,255,136,0.2);border:1px solid var(--accent);display:inline-block"></span>Trabalhado
+      </span>
+      <span style="font-family:var(--mono);font-size:0.55rem;color:var(--text3);display:flex;align-items:center;gap:4px">
+        <span style="width:10px;height:10px;border-radius:3px;border:1px solid var(--accent3);display:inline-block"></span>Hoje
+      </span>
+    </div>
+    <div style="margin-top:10px;font-family:var(--mono);font-size:0.55rem;color:var(--text3)">Toque para marcar/desmarcar dias planejados</div>
+  </div>
+
+  <div class="section-label">GOOGLE SHEETS</div>
+  <div class="card">
+    <div class="sheets-status" id="sheets-status-box">
+      <div class="sheets-dot" id="sheets-dot"></div>
+      <div class="info">
+        <div class="title" id="sheets-status-title">Não conectado</div>
+        <div class="sub" id="sheets-status-sub">Configure abaixo para sincronizar</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>ID da Planilha Google</label>
+      <input type="text" class="form-input" id="sheets-id" placeholder="Cole o ID da planilha aqui..." style="font-size:0.7rem">
+    </div>
+    <div class="form-group">
+      <label>URL do Google Apps Script Web App</label>
+      <input type="text" class="form-input" id="sheets-url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:0.7rem">
+    </div>
+
+    <button class="btn btn-secondary" onclick="salvarConfigSheets()" style="margin-bottom:8px">💾 Salvar configuração</button>
+    <button class="btn btn-primary" onclick="sincronizarSheets()" style="margin-bottom:8px" id="btn-sincronizar">
+      📊 Sincronizar com Google Sheets
+    </button>
+    <button class="btn btn-secondary" onclick="mostrarInstrucoesSheets()">📋 Como configurar</button>
+
+    <div class="sheets-log" id="sheets-log" style="display:none"></div>
+  </div>
+
+  <div class="section-label">DADOS</div>
+  <div class="card">
+    <button class="btn btn-secondary" onclick="exportarJSON()" style="margin-bottom:8px">📦 Exportar dados JSON</button>
+    <button class="btn btn-danger" onclick="limparDados()">🗑 Limpar todos os dados</button>
+  </div>
+
+  <div class="section-label" style="margin-top:16px">SOBRE</div>
+  <div class="card" style="text-align:center">
+    <div style="font-family:var(--mono); font-size:0.6rem; color:var(--text3); line-height:2">
+      NexusDrive v1.0<br>
+      Controle financeiro para motoristas<br>
+      Dados salvos localmente no celular
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INSTRUÇÕES SHEETS -->
+<div class="modal-overlay" id="modal-sheets">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="modal-title" style="margin:0">📋 Configurar Google Sheets</div>
+      <button class="modal-close" onclick="fecharModal('modal-sheets')">✕</button>
+    </div>
+
+    <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text2);line-height:2.2">
+
+      <div style="color:var(--accent);margin-bottom:6px">PASSO 1 — Criar a planilha</div>
+      <div style="color:var(--text3);margin-bottom:14px">Acesse <strong style="color:var(--text)">sheets.google.com</strong> e crie uma planilha nova. Copie o ID da URL (parte entre /d/ e /edit).</div>
+
+      <div style="color:var(--accent);margin-bottom:6px">PASSO 2 — Criar o Apps Script</div>
+      <div style="color:var(--text3);margin-bottom:6px">Na planilha, vá em <strong style="color:var(--text)">Extensões → Apps Script</strong> e cole este código:</div>
+
+      <div style="background:var(--surface3);border-radius:8px;padding:12px;font-size:0.58rem;color:var(--accent3);line-height:1.8;overflow-x:auto;white-space:pre;margin-bottom:14px">function doPost(e) {
+  const data = JSON.parse(e.postData.contents);
+  const ss = SpreadsheetApp.openById(data.sheetId);
+
+  // Aba Turnos
+  let sh = ss.getSheetByName('Turnos') ||
+           ss.insertSheet('Turnos');
+  if (sh.getLastRow() === 0)
+    sh.appendRow(['Data','Período','Horas','KM',
+      'Uber','99/Outros','Abast R$','Litros',
+      'Preço/L','Observação']);
+  sh.clearContents();
+  sh.appendRow(['Data','Período','Horas','KM',
+    'Uber','99/Outros','Abast R$','Litros',
+    'Preço/L','Observação']);
+  data.turnos.forEach(t => sh.appendRow([
+    t.data, t.periodo, t.horas, t.km,
+    t.uber, t.outros,
+    t.abastecimento?.valor||0,
+    t.abastecimento?.litros||0,
+    t.abastecimento?.precoLitro||0, t.obs||''
+  ]));
+
+  // Aba Gastos
+  let sg = ss.getSheetByName('Gastos') ||
+           ss.insertSheet('Gastos');
+  sg.clearContents();
+  sg.appendRow(['Data','Categoria','Descrição','Valor']);
+  data.gastos.forEach(g => sg.appendRow([
+    g.data, g.cat, g.desc||'', g.valor
+  ]));
+
+  // Aba Resumo
+  let sr = ss.getSheetByName('Resumo') ||
+           ss.insertSheet('Resumo');
+  sr.clearContents();
+  sr.appendRow(['Métrica','Valor']);
+  sr.appendRow(['Ganho Bruto',
+    '=SOMA(Turnos!E2:E)+SOMA(Turnos!F2:F)']);
+  sr.appendRow(['Total Gastos',
+    '=SOMA(Gastos!D2:D)']);
+  sr.appendRow(['Abastecimentos',
+    '=SOMA(Turnos!G2:G)']);
+  sr.appendRow(['Fixos Mês', data.config.aluguelSem*4
+    + data.config.contasPessoais]);
+  sr.appendRow(['Sobra Real',
+    '=B2-B3-B5']);
+  sr.appendRow(['Atualizado em',
+    new Date().toLocaleString('pt-BR')]);
+
+  return ContentService.createTextOutput(
+    JSON.stringify({ok:true}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</div>
+
+      <div style="color:var(--accent);margin-bottom:6px">PASSO 3 — Publicar como Web App</div>
+      <div style="color:var(--text3);margin-bottom:14px">Clique em <strong style="color:var(--text)">Implantar → Nova implantação → Web App</strong>. Em "Quem tem acesso" escolha <strong style="color:var(--text)">Qualquer pessoa</strong>. Copie a URL gerada.</div>
+
+      <div style="color:var(--accent);margin-bottom:6px">PASSO 4 — Colar no app</div>
+      <div style="color:var(--text3)">Cole o ID da planilha e a URL do Web App nos campos acima e clique em Salvar.</div>
+    </div>
+
+    <button class="btn btn-primary" onclick="fecharModal('modal-sheets')" style="margin-top:16px">Entendido!</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="goScreen('dash', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </button>
+  <button class="nav-item" onclick="goScreen('turno', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Turno
+  </button>
+  <button class="nav-item" onclick="goScreen('gastos', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    Gastos
+  </button>
+  <button class="nav-item" onclick="goScreen('rel', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Relatório
+  </button>
+  <button class="nav-item" onclick="goScreen('config', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Config
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+const STATE = {
+  turnos: [],
+  gastos: [],
+  config: {
+    aluguelSem: 1000,
+    contasPessoais: 3300,
+    metaLiquida: 5000,
+    diasPlanejados: 22
+  }
+};
+let turnoSelecionado = 'manha';
+let abastOpen = false;
+let relTab = 'dia';
+let viewMes = ''; // YYYY-MM do mês sendo visualizado (vazio = mês atual)
+
+// ═══════════════════════════════════════════
+//  STORAGE
+// ═══════════════════════════════════════════
+function saveData() {
+  localStorage.setItem('nexusdrive_v1', JSON.stringify(STATE));
+}
+function loadData() {
+  const raw = localStorage.getItem('nexusdrive_v1');
+  if (raw) {
+    const d = JSON.parse(raw);
+    STATE.turnos = d.turnos || [];
+    STATE.gastos = d.gastos || [];
+    STATE.config = { ...STATE.config, ...(d.config || {}) };
+    STATE.sheetsConfig = d.sheetsConfig || null;
+    STATE.sheetsLastSync = d.sheetsLastSync || null;
+    STATE.diasPlanejadosSet = d.diasPlanejadosSet || {};
+  }
+  // Sync config inputs
+  document.getElementById('cfg-aluguel-sem').value = STATE.config.aluguelSem;
+  document.getElementById('cfg-contas').value = STATE.config.contasPessoais;
+  document.getElementById('cfg-meta').value = STATE.config.metaLiquida;
+  document.getElementById('cfg-dias').value = STATE.config.diasPlanejados;
+  // Sync sheets inputs
+  if (STATE.sheetsConfig) {
+    const si = document.getElementById('sheets-id');
+    const su = document.getElementById('sheets-url');
+    if (si) si.value = STATE.sheetsConfig.id || '';
+    if (su) su.value = STATE.sheetsConfig.url || '';
+  }
+}
+
+// ═══════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════
+const brl = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const brlShort = v => 'R$ ' + Math.round(v || 0).toLocaleString('pt-BR');
+const today = () => new Date().toISOString().slice(0, 10);
+const nowMesReal = () => new Date().toISOString().slice(0, 7);
+const nowMes = () => viewMes || nowMesReal();
+
+function mesLabel(mesStr) {
+  const [y, m] = mesStr.split('-');
+  const ns = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return ns[parseInt(m) - 1] + ' ' + y;
+}
+
+function navMes(delta, screen) {
+  const atual = viewMes || nowMesReal();
+  const [y, m] = atual.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  const novo = d.toISOString().slice(0, 7);
+  // Don't go into future beyond current month
+  if (novo > nowMesReal()) return;
+  viewMes = (novo === nowMesReal()) ? '' : novo;
+  updateMonthNavs();
+  if (screen === 'dash') renderDash();
+  if (screen === 'rel') renderRel();
+}
+
+function updateMonthNavs() {
+  const mes = nowMes();
+  const isCurrent = mes === nowMesReal();
+  const label = isCurrent ? ('▶ ' + mesLabel(mes)) : mesLabel(mes);
+
+  ['dash', 'rel'].forEach(sc => {
+    const lEl = document.getElementById(sc + '-month-label');
+    const nBtn = document.getElementById(sc + '-next');
+    if (lEl) {
+      lEl.textContent = label;
+      lEl.className = 'month-nav-label' + (isCurrent ? ' current' : '');
+    }
+    if (nBtn) nBtn.classList.toggle('disabled', isCurrent);
+  });
+
+  // Topbar month btn
+  const mb = document.getElementById('month-btn');
+  if (mb) {
+    const [y, m] = mes.split('-');
+    const ns = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+    mb.textContent = ns[parseInt(m)-1] + ' ' + y;
+  }
+}
+
+function getWeekOfMonth(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  const day = d.getDate();
+  return Math.ceil(day / 7);
+}
+
+function getMesTurnos(mes) {
+  return STATE.turnos.filter(t => t.data.startsWith(mes));
+}
+function getMesGastos(mes) {
+  return STATE.gastos.filter(g => g.data.startsWith(mes));
+}
+
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  setTimeout(() => el.className = 'toast', 2400);
+}
+
+// ═══════════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════════
+function goScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  if (id === 'dash') renderDash();
+  if (id === 'turno') { renderTurnosList(); initTurnoForm(); }
+  if (id === 'gastos') { renderGastosList(); initGastoForm(); }
+  if (id === 'rel') renderRel();
+  if (id === 'config') {
+    renderCalendario();
+    updateSheetsStatus();
+    renderSheetsLog();
+  }
+}
+
+// ═══════════════════════════════════════════
+//  TOPBAR DATE
+// ═══════════════════════════════════════════
+function updateTopbar() {
+  const now = new Date();
+  const dias = ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+  const meses = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+  document.getElementById('topbar-date').textContent =
+    `${dias[now.getDay()]} ${now.getDate()} ${meses[now.getMonth()]}`;
+  updateMonthNavs();
+}
+
+// ═══════════════════════════════════════════
+//  TURNO FORM
+// ═══════════════════════════════════════════
+function initTurnoForm() {
+  document.getElementById('turno-data').value = today();
+}
+function setTurno(t) {
+  turnoSelecionado = t;
+  document.querySelectorAll('.seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.turno === t);
+  });
+}
+function toggleAbast() {
+  abastOpen = !abastOpen;
+  document.getElementById('abast-fields').style.display = abastOpen ? 'block' : 'none';
+  const btn = document.getElementById('abast-toggle');
+  btn.textContent = abastOpen ? '− Remover' : '+ Adicionar';
+  btn.classList.toggle('active', abastOpen);
+}
+function calcAbast() {
+  const val = parseFloat(document.getElementById('abast-valor').value) || 0;
+  const lit = parseFloat(document.getElementById('abast-litros').value) || 0;
+  if (val && lit) {
+    document.getElementById('abast-preco').value = (val / lit).toFixed(3);
+    showAbastResult(val);
+  }
+}
+function calcAbastRev() {
+  const preco = parseFloat(document.getElementById('abast-preco').value) || 0;
+  const lit = parseFloat(document.getElementById('abast-litros').value) || 0;
+  if (preco && lit) {
+    const total = preco * lit;
+    document.getElementById('abast-valor').value = total.toFixed(2);
+    showAbastResult(total);
+  }
+}
+function showAbastResult(total) {
+  const r = document.getElementById('abast-result');
+  r.style.display = 'flex';
+  document.getElementById('abast-custo-val').textContent = brl(total);
+}
+
+function salvarTurno() {
+  const data = document.getElementById('turno-data').value;
+  const horas = parseFloat(document.getElementById('turno-horas').value) || 0;
+  const km = parseFloat(document.getElementById('turno-km').value) || 0;
+  const uber = parseFloat(document.getElementById('turno-uber').value) || 0;
+  const outros = parseFloat(document.getElementById('turno-outros').value) || 0;
+  const obs = document.getElementById('turno-obs').value;
+
+  if (!data) return toast('Informe a data', 'error');
+  if (!uber && !outros) return toast('Informe pelo menos um ganho', 'error');
+
+  let abastecimento = null;
+  if (abastOpen) {
+    const av = parseFloat(document.getElementById('abast-valor').value) || 0;
+    const al = parseFloat(document.getElementById('abast-litros').value) || 0;
+    const ap = parseFloat(document.getElementById('abast-preco').value) || 0;
+    if (av || al) abastecimento = { valor: av, litros: al, precoLitro: ap };
+  }
+
+  const turno = {
+    id: Date.now(),
+    data,
+    periodo: turnoSelecionado,
+    horas, km,
+    uber, outros,
+    abastecimento,
+    obs
+  };
+
+  STATE.turnos.unshift(turno);
+  saveData();
+  toast('Turno salvo!', 'success');
+  triggerAutoSync();
+  renderTurnosList();
+  renderDash();
+
+  // Reset form
+  document.getElementById('turno-horas').value = '';
+  document.getElementById('turno-km').value = '';
+  document.getElementById('turno-uber').value = '';
+  document.getElementById('turno-outros').value = '';
+  document.getElementById('turno-obs').value = '';
+  if (abastOpen) toggleAbast();
+}
+
+function renderTurnosList() {
+  const mes = nowMes();
+  const lista = getMesTurnos(mes);
+  const el = document.getElementById('turnos-lista');
+  if (!lista.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">🚗</div><p>Nenhum turno registrado este mês</p></div>`;
+    return;
+  }
+  el.innerHTML = lista.slice(0, 10).map(t => {
+    const total = t.uber + t.outros;
+    const abVal = t.abastecimento?.valor || 0;
+    const icone = { manha: '🌅', tarde: '☀️', noite: '🌙' }[t.periodo] || '🚗';
+    return `
+    <div class="gasto-item">
+      <div class="left">
+        <div class="cat-tag cat-lavagem">${icone} ${t.periodo.toUpperCase()}</div>
+        <div class="desc">${brl(total)} ${t.km ? `· ${t.km}km` : ''} ${t.horas ? `· ${t.horas}h` : ''}</div>
+        <div class="date">${formatDate(t.data)}${abVal ? ` · ⛽ ${brl(abVal)}` : ''}${t.obs ? ` · ${t.obs}` : ''}</div>
+      </div>
+      <button class="del-btn" onclick="deletarTurno(${t.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function deletarTurno(id) {
+  STATE.turnos = STATE.turnos.filter(t => t.id !== id);
+  saveData();
+  renderTurnosList();
+  renderDash();
+  toast('Turno removido');
+}
+
+// ═══════════════════════════════════════════
+//  GASTOS
+// ═══════════════════════════════════════════
+function initGastoForm() {
+  document.getElementById('gasto-data').value = today();
+}
+
+function salvarGasto() {
+  const data = document.getElementById('gasto-data').value;
+  const valor = parseFloat(document.getElementById('gasto-valor').value) || 0;
+  const cat = document.getElementById('gasto-cat').value;
+  const desc = document.getElementById('gasto-desc').value;
+
+  if (!data) return toast('Informe a data', 'error');
+  if (!valor) return toast('Informe o valor', 'error');
+
+  STATE.gastos.unshift({ id: Date.now(), data, valor, cat, desc });
+  saveData();
+  toast('Gasto registrado!', 'success');
+  triggerAutoSync();
+  renderGastosList();
+  renderDash();
+
+  document.getElementById('gasto-valor').value = '';
+  document.getElementById('gasto-desc').value = '';
+}
+
+const CAT_LABELS = { manut: '🔧 Manutenção', lavagem: '🧽 Lavagem', aliment: '🍔 Alimentação', multa: '🚨 Multa', outro: '📦 Outro' };
+const CAT_CSS = { manut: 'cat-manut', lavagem: 'cat-lavagem', aliment: 'cat-aliment', multa: 'cat-multa', outro: 'cat-outro' };
+
+function renderGastosList() {
+  const mes = nowMes();
+  const lista = getMesGastos(mes);
+  const el = document.getElementById('gastos-lista');
+  if (!lista.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">💸</div><p>Nenhum gasto registrado este mês</p></div>`;
+    return;
+  }
+  el.innerHTML = lista.map(g => `
+    <div class="gasto-item">
+      <div class="left">
+        <div class="cat-tag ${CAT_CSS[g.cat]}">${CAT_LABELS[g.cat]}</div>
+        <div class="desc">${g.desc || '—'}</div>
+        <div class="date">${formatDate(g.data)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="valor">${brl(g.valor)}</div>
+        <button class="del-btn" onclick="deletarGasto(${g.id})">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function deletarGasto(id) {
+  STATE.gastos = STATE.gastos.filter(g => g.id !== id);
+  saveData();
+  renderGastosList();
+  renderDash();
+  toast('Gasto removido');
+}
+
+// ═══════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════
+function renderDash() {
+  const mes = nowMes();
+  const isCurrent = mes === nowMesReal();
+  const turnos = getMesTurnos(mes);
+  const gastos = getMesGastos(mes);
+
+  // Ganhos
+  const ganhosBrutos = turnos.reduce((s, t) => s + t.uber + t.outros, 0);
+  const abastTotal = turnos.reduce((s, t) => s + (t.abastecimento?.valor || 0), 0);
+  const gastosVar = gastos.reduce((s, g) => s + g.valor, 0) + abastTotal;
+
+  const cfg = getConfig();
+  const fixosMes = cfg.aluguelSem * 4 + cfg.contasPessoais;
+  const sobraReal = ganhosBrutos - gastosVar - fixosMes;
+
+  // Meta (só relevante no mês atual)
+  const diasTrabalhados = turnos.map(t => t.data).filter((v, i, a) => a.indexOf(v) === i).length;
+  const diasRestantes = isCurrent ? Math.max(0, cfg.diasPlanejados - diasTrabalhados) : 0;
+  const metaTotal = cfg.metaLiquida + fixosMes;
+  const falta = Math.max(0, metaTotal - (ganhosBrutos - gastosVar));
+  const metaDia = isCurrent ? (diasRestantes > 0 ? falta / diasRestantes : falta) : 0;
+
+  // Semana atual (só mês corrente)
+  const semanaAtual = getWeekOfMonth(today());
+  const turnosSemana = isCurrent
+    ? turnos.filter(t => getWeekOfMonth(t.data) === semanaAtual)
+    : [];
+  const ganhoSemana = turnosSemana.reduce((s, t) => s + t.uber + t.outros, 0);
+  const aluguelSem = cfg.aluguelSem;
+  const cobSemPct = Math.min(100, Math.round(ganhoSemana / aluguelSem * 100));
+
+  // Progress
+  const progMeta = Math.min(100, Math.round(ganhosBrutos / Math.max(1, metaTotal) * 100));
+  const progFixos = Math.min(100, Math.round(ganhosBrutos / Math.max(1, fixosMes) * 100));
+
+  // Update DOM
+  const metaDiaEl = document.getElementById('meta-dia-val');
+  const diasRestEl = document.getElementById('dias-restantes');
+  if (metaDiaEl) metaDiaEl.textContent = isCurrent ? brlShort(metaDia) : '—';
+  if (diasRestEl) diasRestEl.textContent = isCurrent ? (diasRestantes + ' dias') : diasTrabalhados + ' trab.';
+  document.getElementById('meta-mensal-mini').textContent = brlShort(cfg.metaLiquida);
+  document.getElementById('ganho-bruto-mes').textContent = brl(ganhosBrutos);
+  document.getElementById('sobra-real-sub').textContent = 'Sobra real: ' + brl(sobraReal);
+  document.getElementById('gastos-var').textContent = brlShort(gastosVar);
+  document.getElementById('custos-fixos-dash').textContent = brlShort(fixosMes);
+  document.getElementById('turnos-mes').textContent = turnos.length;
+  const horasTotal = turnos.reduce((s, t) => s + t.horas, 0);
+  document.getElementById('horas-mes').textContent = horasTotal.toFixed(1) + 'h';
+  document.getElementById('progresso-pct').textContent = progMeta + '%';
+  const pf = document.getElementById('progress-fill');
+  pf.style.width = progMeta + '%';
+  pf.className = 'progress-fill' + (progMeta < 40 ? ' danger' : progMeta < 70 ? ' warning' : '');
+
+  // Cobertura dos fixos (DOM elements that have hardcoded values — update dynamically)
+  const fixosEl = document.querySelector('.card-info');
+  if (fixosEl) {
+    const spans = fixosEl.querySelectorAll('span[style*="accent3"]');
+    if (spans[0]) spans[0].textContent = brlShort(cfg.aluguelSem * 4);
+    if (spans[1]) spans[1].textContent = brlShort(cfg.contasPessoais);
+    const totalSpan = fixosEl.querySelector('span[style*="warning"]');
+    if (totalSpan) totalSpan.textContent = brlShort(fixosMes);
+  }
+
+  // Semana card
+  const semCard = document.getElementById('aluguel-semana-card');
+  if (semCard) semCard.style.opacity = isCurrent ? '1' : '0.5';
+  document.getElementById('semana-label').textContent = isCurrent ? ('Semana ' + semanaAtual + ' do mês') : 'Semana atual — mês diferente';
+  document.getElementById('semana-cobert-val').textContent = brlShort(ganhoSemana) + ' de ' + brlShort(aluguelSem);
+  document.getElementById('semana-pct').textContent = cobSemPct + '%';
+  document.getElementById('semana-progress').style.width = cobSemPct + '%';
+  const badge = document.getElementById('semana-badge');
+  if (cobSemPct >= 100) { badge.textContent = '✓ Coberto'; badge.className = 'week-badge ok'; }
+  else if (cobSemPct >= 50) { badge.textContent = cobSemPct + '% coberto'; badge.className = 'week-badge partial'; }
+  else { badge.textContent = isCurrent ? 'Pendente' : '—'; badge.className = 'week-badge nok'; }
+
+  document.getElementById('fixos-pct').textContent = progFixos + '%';
+  document.getElementById('fixos-progress').style.width = progFixos + '%';
+}
+
+// ═══════════════════════════════════════════
+//  RELATÓRIO
+// ═══════════════════════════════════════════
+function setRelTab(tab) {
+  relTab = tab;
+  document.querySelectorAll('.rel-tab').forEach((t, i) => {
+    t.classList.toggle('active', ['dia', 'semana', 'mes'][i] === tab);
+  });
+  renderRel();
+}
+
+function renderRel() {
+  const mes = nowMes();
+  const turnos = getMesTurnos(mes);
+  const gastos = getMesGastos(mes);
+  const el = document.getElementById('rel-content');
+  const isCurrent = mes === nowMesReal();
+
+  if (relTab === 'mes') {
+    const ganhos = turnos.reduce((s, t) => s + t.uber + t.outros, 0);
+    const horas = turnos.reduce((s, t) => s + t.horas, 0);
+    const km = turnos.reduce((s, t) => s + t.km, 0);
+    const abast = turnos.reduce((s, t) => s + (t.abastecimento?.valor || 0), 0);
+    const gastosV = gastos.reduce((s, g) => s + g.valor, 0) + abast;
+    const cfg = getConfig();
+    const fixosMes = cfg.aluguelSem * 4 + cfg.contasPessoais;
+    const sobra = ganhos - gastosV - fixosMes;
+
+    const chartHtml = buildBarChart(turnos, mes);
+
+    el.innerHTML = chartHtml + `
+    <div class="card">
+      ${relRow('Ganho bruto', brl(ganhos))}
+      ${relRow('Turnos', turnos.length + ' turnos')}
+      ${relRow('Horas rodadas', horas.toFixed(1) + 'h')}
+      ${relRow('KM rodados', km.toLocaleString('pt-BR') + ' km')}
+      ${relRow('Ganho/hora', horas > 0 ? brl(ganhos / horas) + '/h' : '—')}
+      ${relRow('Custo/km', km > 0 ? brl(gastosV / km) + '/km' : '—')}
+      ${relRow('Gastos variáveis', brl(gastosV))}
+      ${relRow('Abastecimentos', brl(abast))}
+      ${relRow('Sobra do mês', `<span style="color:${sobra>=0?'var(--accent)':'var(--danger)'}">${brl(sobra)}</span>`)}
+    </div>`;
+  } else if (relTab === 'semana') {
+    const semanas = {};
+    turnos.forEach(t => {
+      const s = getWeekOfMonth(t.data);
+      if (!semanas[s]) semanas[s] = [];
+      semanas[s].push(t);
+    });
+    if (!Object.keys(semanas).length) { el.innerHTML = emptyState(); return; }
+    const chartHtml = buildBarChart(turnos, mes);
+    el.innerHTML = chartHtml + Object.entries(semanas).reverse().map(([s, ts]) => {
+      const g = ts.reduce((acc, t) => acc + t.uber + t.outros, 0);
+      const h = ts.reduce((acc, t) => acc + t.horas, 0);
+      const cfg = getConfig();
+      const cobAlug = Math.min(100, Math.round(g / cfg.aluguelSem * 100));
+      return `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="font-family:var(--mono);font-size:0.7rem;color:var(--text2)">SEMANA ${s}</div>
+          <span class="week-badge ${cobAlug>=100?'ok':cobAlug>=50?'partial':'nok'}">${cobAlug>=100?'✓ Aluguel coberto':cobAlug+'% aluguel'}</span>
+        </div>
+        ${relRow('Ganho', brl(g))}
+        ${relRow('Turnos', ts.length)}
+        ${relRow('Horas', h.toFixed(1) + 'h')}
+        ${relRow('Ganho/hora', h > 0 ? brl(g / h) + '/h' : '—')}
+      </div>`;
+    }).join('');
+  } else {
+    // Por dia com gráfico
+    const dias = {};
+    turnos.forEach(t => {
+      if (!dias[t.data]) dias[t.data] = [];
+      dias[t.data].push(t);
+    });
+    if (!Object.keys(dias).length) { el.innerHTML = emptyState(); return; }
+    const chartHtml = buildLineChart(dias);
+    el.innerHTML = chartHtml + Object.entries(dias).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 20).map(([d, ts]) => {
+      const g = ts.reduce((acc, t) => acc + t.uber + t.outros, 0);
+      const h = ts.reduce((acc, t) => acc + t.horas, 0);
+      const km = ts.reduce((acc, t) => acc + t.km, 0);
+      return `<div class="card">
+        <div style="font-family:var(--mono);font-size:0.7rem;color:var(--text2);margin-bottom:10px">${formatDate(d)}</div>
+        ${relRow('Ganho', brl(g))}
+        ${relRow('Horas', h.toFixed(1) + 'h')}
+        ${h > 0 ? relRow('Ganho/hora', brl(g / h) + '/h') : ''}
+        ${km > 0 ? relRow('KM', km + ' km') : ''}
+      </div>`;
+    }).join('');
+  }
+}
+const relRow = (k, v) => `<div class="rel-stat-row"><span class="rk">${k}</span><span class="rv">${v}</span></div>`;
+const emptyState = () => `<div class="empty-state"><div class="icon">📊</div><p>Nenhum dado neste período</p></div>`;
+
+// ═══════════════════════════════════════════
+//  GRÁFICOS SVG
+// ═══════════════════════════════════════════
+
+function buildBarChart(turnos, mesStr) {
+  if (!turnos.length) return '';
+  const [y, m] = mesStr.split('-').map(Number);
+  const diasNoMes = new Date(y, m, 0).getDate();
+
+  // Aggregate by day
+  const byDay = {};
+  for (let d = 1; d <= diasNoMes; d++) byDay[d] = 0;
+  turnos.forEach(t => {
+    const d = parseInt(t.data.split('-')[2]);
+    byDay[d] = (byDay[d] || 0) + t.uber + t.outros;
+  });
+
+  const vals = Object.values(byDay);
+  const maxVal = Math.max(...vals, 1);
+  const W = 320, H = 90, padL = 36, padB = 20, padT = 8, padR = 8;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+  const barW = Math.max(3, (innerW / diasNoMes) - 1.5);
+
+  const yTicks = [0, maxVal * 0.5, maxVal].map(v => ({
+    val: v,
+    y: padT + innerH - (v / maxVal) * innerH
+  }));
+
+  let bars = '';
+  let xLabels = '';
+  Object.entries(byDay).forEach(([d, v], i) => {
+    const x = padL + (i / diasNoMes) * innerW + (innerW / diasNoMes - barW) / 2;
+    const barH = (v / maxVal) * innerH;
+    const y2 = padT + innerH - barH;
+    const isToday = parseInt(d) === new Date().getDate() && mesStr === nowMesReal();
+    bars += `<rect class="chart-bar" x="${x.toFixed(1)}" y="${y2.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(barH, v > 0 ? 2 : 0).toFixed(1)}" rx="2"
+      fill="${v > 0 ? (isToday ? '#3b9eff' : '#00ff88') : '#1a1a1a'}" opacity="${v > 0 ? '0.85' : '1'}"/>`;
+    if (parseInt(d) % 5 === 0 || parseInt(d) === 1) {
+      xLabels += `<text class="chart-x-label" x="${(x + barW/2).toFixed(1)}" y="${(padT + innerH + 12).toFixed(1)}" text-anchor="middle">${d}</text>`;
+    }
+  });
+
+  const yLabels = yTicks.map(t =>
+    `<text class="chart-y-label" x="${padL - 4}" y="${(t.y + 3).toFixed(1)}">${t.val >= 1000 ? (t.val/1000).toFixed(1)+'k' : Math.round(t.val)}</text>`
+  ).join('');
+  const gridLines = yTicks.map(t =>
+    `<line x1="${padL}" y1="${t.y.toFixed(1)}" x2="${W - padR}" y2="${t.y.toFixed(1)}" stroke="#222" stroke-width="1"/>`
+  ).join('');
+
+  return `<div class="chart-wrap">
+    <div class="chart-title">GANHOS DIÁRIOS — ${mesLabel(mesStr).toUpperCase()}</div>
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      ${gridLines}${yLabels}${bars}${xLabels}
+    </svg>
+  </div>`;
+}
+
+function buildLineChart(diasObj) {
+  const entries = Object.entries(diasObj).sort((a, b) => a[0].localeCompare(b[0])).slice(-20);
+  if (entries.length < 2) return buildBarChartFromDias(diasObj);
+
+  const vals = entries.map(([, ts]) => ts.reduce((s, t) => s + t.uber + t.outros, 0));
+  const maxVal = Math.max(...vals, 1);
+  const W = 320, H = 100, padL = 36, padB = 22, padT = 10, padR = 10;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+  const step = innerW / (entries.length - 1);
+
+  const points = vals.map((v, i) => ({
+    x: padL + i * step,
+    y: padT + innerH - (v / maxVal) * innerH,
+    val: v,
+    label: entries[i][0].slice(8) // DD
+  }));
+
+  const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaD = `M${points[0].x.toFixed(1)},${(padT + innerH).toFixed(1)} ` +
+    points.map(p => `L${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') +
+    ` L${points[points.length-1].x.toFixed(1)},${(padT + innerH).toFixed(1)} Z`;
+
+  const gridVals = [0, maxVal * 0.5, maxVal];
+  const gridLines = gridVals.map(v => {
+    const gy = padT + innerH - (v / maxVal) * innerH;
+    return `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W-padR}" y2="${gy.toFixed(1)}" stroke="#222" stroke-width="1"/>
+      <text class="chart-y-label" x="${padL-4}" y="${(gy+3).toFixed(1)}">${v>=1000?(v/1000).toFixed(1)+'k':Math.round(v)}</text>`;
+  }).join('');
+
+  const dots = points.map(p =>
+    `<circle class="chart-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3"/>`
+  ).join('');
+
+  // X labels every ~4 points
+  const xLabels = points.filter((_, i) => i % Math.ceil(entries.length / 5) === 0 || i === entries.length - 1).map(p =>
+    `<text class="chart-x-label" x="${p.x.toFixed(1)}" y="${(padT + innerH + 13).toFixed(1)}" text-anchor="middle">${p.label}</text>`
+  ).join('');
+
+  return `<div class="chart-wrap">
+    <div class="chart-title">EVOLUÇÃO DE GANHOS</div>
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#00ff88" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${gridLines}
+      <path class="chart-area" d="${areaD}"/>
+      <path class="chart-line" d="${pathD}"/>
+      ${dots}${xLabels}
+    </svg>
+  </div>`;
+}
+
+function buildBarChartFromDias(diasObj) {
+  const entries = Object.entries(diasObj).sort((a, b) => a[0].localeCompare(b[0]));
+  if (!entries.length) return '';
+  // Reuse as single bar
+  const turnos = entries.flatMap(([, ts]) => ts);
+  return buildBarChart(turnos, nowMes());
+}
+
+// ═══════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════
+function getConfig() {
+  return {
+    aluguelSem: parseFloat(document.getElementById('cfg-aluguel-sem').value) || 1000,
+    contasPessoais: parseFloat(document.getElementById('cfg-contas').value) || 3300,
+    metaLiquida: parseFloat(document.getElementById('cfg-meta').value) || 5000,
+    diasPlanejados: parseInt(document.getElementById('cfg-dias').value) || 22
+  };
+}
+
+// Auto-save config on change
+['cfg-aluguel-sem','cfg-contas','cfg-meta','cfg-dias'].forEach(id => {
+  document.getElementById(id)?.addEventListener('change', () => {
+    STATE.config = getConfig();
+    saveData();
+    renderDash();
+    toast('Configurações salvas');
+  });
+});
+
+function exportarJSON() {
+  const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'nexusdrive-backup.json';
+  a.click();
+  toast('Backup exportado!', 'success');
+}
+function limparDados() {
+  if (!confirm('Tem certeza? Isso apagará TODOS os turnos e gastos.')) return;
+  STATE.turnos = [];
+  STATE.gastos = [];
+  saveData();
+  renderDash();
+  toast('Dados apagados');
+}
+
+// ═══════════════════════════════════════════
+//  CALENDÁRIO
+// ═══════════════════════════════════════════
+function renderCalendario() {
+  const now = new Date();
+  const ano = now.getFullYear();
+  const mes = now.getMonth(); // 0-based
+  const mesStr = nowMes(); // YYYY-MM
+
+  const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const tituloEl = document.getElementById('cal-mes-titulo');
+  if (tituloEl) tituloEl.textContent = meses[mes] + ' ' + ano;
+
+  const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+  const primeiroDia = new Date(ano, mes, 1).getDay(); // 0=dom
+  const hojeStr = today();
+
+  // Dias trabalhados (turnos existentes)
+  const diasTrabalhados = new Set(
+    getMesTurnos(mesStr).map(t => t.data)
+  );
+
+  // Dias planejados (salvo no STATE)
+  if (!STATE.diasPlanejadosSet) STATE.diasPlanejadosSet = {};
+  const planejados = STATE.diasPlanejadosSet[mesStr] || {};
+
+  const grid = document.getElementById('cal-grid');
+  if (!grid) return;
+
+  let html = '';
+  // Empty slots
+  for (let i = 0; i < primeiroDia; i++) html += '<div class="cal-day empty"></div>';
+
+  for (let d = 1; d <= diasNoMes; d++) {
+    const dateStr = `${mesStr}-${String(d).padStart(2,'0')}`;
+    const isPlanejado = planejados[dateStr];
+    const isTrabalhado = diasTrabalhados.has(dateStr);
+    const isHoje = dateStr === hojeStr;
+    const isPast = dateStr < hojeStr;
+    let cls = 'cal-day';
+    if (isTrabalhado) cls += ' trabalhado';
+    else if (isPlanejado) cls += ' planejado';
+    if (isHoje) cls += ' hoje';
+    if (isPast && !isTrabalhado) cls += ' passado';
+    html += `<div class="${cls}" onclick="toggleDiaPlanejado('${dateStr}')">${d}</div>`;
+  }
+
+  grid.innerHTML = html;
+
+  // Atualizar resumo
+  const totalPlanejados = Object.values(planejados).filter(Boolean).length;
+  const totalTrabalhados = diasTrabalhados.size;
+  const resumoEl = document.getElementById('cal-resumo');
+  if (resumoEl) resumoEl.textContent = `${totalTrabalhados} trab. · ${totalPlanejados} plan.`;
+}
+
+function toggleDiaPlanejado(dateStr) {
+  const mesStr = nowMes();
+  if (!STATE.diasPlanejadosSet) STATE.diasPlanejadosSet = {};
+  if (!STATE.diasPlanejadosSet[mesStr]) STATE.diasPlanejadosSet[mesStr] = {};
+  const atual = STATE.diasPlanejadosSet[mesStr][dateStr];
+  if (atual) {
+    delete STATE.diasPlanejadosSet[mesStr][dateStr];
+  } else {
+    STATE.diasPlanejadosSet[mesStr][dateStr] = true;
+  }
+  // Recalcular dias planejados no config
+  const totalPlan = Object.values(STATE.diasPlanejadosSet[mesStr]).filter(Boolean).length;
+  STATE.config.diasPlanejados = totalPlan || STATE.config.diasPlanejados;
+  const cfgEl = document.getElementById('cfg-dias');
+  if (cfgEl) cfgEl.value = STATE.config.diasPlanejados;
+
+  saveData();
+  renderCalendario();
+  renderDash();
+}
+
+// ═══════════════════════════════════════════
+//  GOOGLE SHEETS
+// ═══════════════════════════════════════════
+let sheetsLog = [];
+
+function addLog(msg, type = 'info') {
+  sheetsLog.unshift({ msg, type, time: new Date().toLocaleTimeString('pt-BR') });
+  if (sheetsLog.length > 20) sheetsLog.pop();
+  renderSheetsLog();
+}
+
+function renderSheetsLog() {
+  const el = document.getElementById('sheets-log');
+  if (!el) return;
+  if (!sheetsLog.length) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = sheetsLog.map(l =>
+    `<div class="log-${l.type}">[${l.time}] ${l.msg}</div>`
+  ).join('');
+}
+
+function salvarConfigSheets() {
+  const id = document.getElementById('sheets-id').value.trim();
+  const url = document.getElementById('sheets-url').value.trim();
+  if (!id || !url) return toast('Preencha ID e URL', 'error');
+  STATE.sheetsConfig = { id, url };
+  saveData();
+  updateSheetsStatus();
+  toast('Configuração salva!', 'success');
+  addLog('Configuração do Sheets salva', 'ok');
+}
+
+function updateSheetsStatus() {
+  const dot = document.getElementById('sheets-dot');
+  const title = document.getElementById('sheets-status-title');
+  const sub = document.getElementById('sheets-status-sub');
+  if (!dot) return;
+  if (STATE.sheetsConfig?.url && STATE.sheetsConfig?.id) {
+    dot.className = 'sheets-dot connected';
+    title.textContent = 'Configurado';
+    sub.textContent = 'ID: ' + STATE.sheetsConfig.id.slice(0, 20) + '...';
+  } else {
+    dot.className = 'sheets-dot';
+    title.textContent = 'Não conectado';
+    sub.textContent = 'Configure abaixo para sincronizar';
+  }
+}
+
+async function sincronizarSheets() {
+  if (!STATE.sheetsConfig?.url || !STATE.sheetsConfig?.id) {
+    toast('Configure o Sheets primeiro', 'error');
+    addLog('Erro: configuração ausente', 'err');
+    return;
+  }
+
+  const btn = document.getElementById('btn-sincronizar');
+  btn.textContent = '⏳ Sincronizando...';
+  btn.disabled = true;
+  addLog('Iniciando sincronização...', 'info');
+
+  const payload = {
+    sheetId: STATE.sheetsConfig.id,
+    turnos: STATE.turnos,
+    gastos: STATE.gastos,
+    config: STATE.config,
+    syncedAt: new Date().toISOString()
+  };
+
+  try {
+    const res = await fetch(STATE.sheetsConfig.url, {
+      method: 'POST',
+      mode: 'no-cors', // Apps Script não suporta CORS direto
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    // no-cors retorna opaque response — assumimos sucesso se não houve erro
+    STATE.sheetsLastSync = new Date().toISOString();
+    saveData();
+    addLog(`✓ ${STATE.turnos.length} turnos e ${STATE.gastos.length} gastos enviados`, 'ok');
+    addLog('Planilha atualizada com sucesso', 'ok');
+    toast('Sincronizado com Sheets!', 'success');
+
+    const dot = document.getElementById('sheets-dot');
+    if (dot) {
+      dot.className = 'sheets-dot connected';
+      document.getElementById('sheets-status-title').textContent = 'Sincronizado';
+      document.getElementById('sheets-status-sub').textContent =
+        'Última sync: ' + new Date().toLocaleString('pt-BR');
+    }
+  } catch (err) {
+    addLog('Erro na sincronização: ' + err.message, 'err');
+    toast('Erro ao sincronizar', 'error');
+    const dot = document.getElementById('sheets-dot');
+    if (dot) dot.className = 'sheets-dot error';
+  } finally {
+    btn.textContent = '📊 Sincronizar com Google Sheets';
+    btn.disabled = false;
+  }
+}
+
+// ═══════════════════════════════════════════
+//  BACKGROUND SYNC & ONLINE/OFFLINE
+// ═══════════════════════════════════════════
+let syncPending = false;
+
+function setSyncPending(val) {
+  syncPending = val;
+  const el = document.getElementById('sync-pending');
+  if (el) el.className = 'sync-pending' + (val ? ' show' : '');
+}
+
+function updateOnlineBadge() {
+  const badge = document.getElementById('online-badge');
+  if (!badge) return;
+  if (navigator.onLine) {
+    badge.textContent = 'online';
+    badge.className = 'online-badge online';
+    if (syncPending && STATE.sheetsConfig?.url) {
+      autoSyncSheets();
+    }
+  } else {
+    badge.textContent = 'offline';
+    badge.className = 'online-badge offline';
+  }
+}
+
+async function autoSyncSheets() {
+  if (!STATE.sheetsConfig?.url || !STATE.sheetsConfig?.id) return;
+  if (!navigator.onLine) { setSyncPending(true); return; }
+
+  try {
+    const payload = {
+      sheetId: STATE.sheetsConfig.id,
+      turnos: STATE.turnos,
+      gastos: STATE.gastos,
+      config: STATE.config,
+      syncedAt: new Date().toISOString()
+    };
+    await fetch(STATE.sheetsConfig.url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    STATE.sheetsLastSync = new Date().toISOString();
+    saveData();
+    setSyncPending(false);
+    addLog('Auto-sync concluído às ' + new Date().toLocaleTimeString('pt-BR'), 'ok');
+    // Update status if on config screen
+    updateSheetsStatus();
+  } catch {
+    setSyncPending(true);
+  }
+}
+
+function triggerAutoSync() {
+  if (STATE.sheetsConfig?.url && STATE.sheetsConfig?.id) {
+    if (navigator.onLine) {
+      autoSyncSheets();
+    } else {
+      setSyncPending(true);
+    }
+  }
+}
+
+window.addEventListener('online', () => {
+  updateOnlineBadge();
+  toast('Conexão restaurada!', 'success');
+});
+window.addEventListener('offline', () => {
+  updateOnlineBadge();
+  toast('Sem conexão — dados salvos localmente', '');
+});
+
+function mostrarInstrucoesSheets() {
+  document.getElementById('modal-sheets').classList.add('open');
+}
+
+function fecharModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Fechar modal ao clicar fora
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+  });
+});
+
+// ═══════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════
+function formatDate(dateStr) {
+  const [y, m, d] = dateStr.split('-');
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return `${d} ${meses[parseInt(m)-1]} ${y}`;
+}
+
+// ═══════════════════════════════════════════
+//  PWA MANIFEST & SERVICE WORKER
+// ═══════════════════════════════════════════
+const manifest = {
+  name: 'NexusDrive — Controle Uber',
+  short_name: 'NexusDrive',
+  description: 'Controle financeiro para motoristas Uber',
+  start_url: '.',
+  display: 'standalone',
+  background_color: '#0a0a0a',
+  theme_color: '#0a0a0a',
+  icons: [{
+    src: "data:image/svg+xml;base64," + btoa(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%230a0a0a' rx='40'/><text x='50%' y='55%' text-anchor='middle' dominant-baseline='middle' font-size='110' font-family='monospace'>🚗</text></svg>`),
+    sizes: '192x192',
+    type: 'image/svg+xml'
+  }]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type: 'application/manifest+json'});
+document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'nexusdrive-v2';
+    const ASSETS = ['.'];
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', e => {
+      e.waitUntil(caches.keys().then(keys =>
+        Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      ));
+      self.clients.claim();
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(
+        caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match('.')))
+      );
+    });
+  `;
+  const swBlob = new Blob([swCode], {type: 'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+loadData();
+updateTopbar();
+updateMonthNavs();
+initTurnoForm();
+initGastoForm();
+renderDash();
+renderTurnosList();
+updateSheetsStatus();
+updateOnlineBadge();
+</script>
+</body>
+</html>
